@@ -78,14 +78,14 @@ services:
     env_file: ./.env
     environment: &app_env
       # Inside the compose network the services are reached by name, not localhost.
-      PORT: 5000
+      PORT: 5050
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-mooshuree}:${POSTGRES_PASSWORD:-mooshuree_pass}@postgres:5432/${POSTGRES_DB:-mooshuree_db}
       REDIS_URL: redis://:${REDIS_PASSWORD:-redis_pass}@redis:6379
       QDRANT_URL: http://qdrant:6333
       UPLOAD_DIR: /app/uploads
     ports:
-      - "${API_PORT:-5050}:5000"
+      - "${API_PORT:-5050}:5050"
     volumes:
       - uploads_data:/app/uploads   # shared with the worker
     depends_on: &app_deps
