@@ -1,6 +1,10 @@
 services:
   postgres:
     image: postgres:16-alpine
+    # Unique name: on Dokploy's shared network, plain service names can reach another project's container.
+    networks:
+      default:
+        aliases: [mooshuree-postgres]
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-mooshuree}
@@ -18,6 +22,9 @@ services:
 
   qdrant:
     image: qdrant/qdrant:latest
+    networks:
+      default:
+        aliases: [mooshuree-qdrant]
     restart: unless-stopped
     ports:
       - "127.0.0.1:${QDRANT_HTTP_PORT:-6333}:6333"   # REST API
@@ -36,6 +43,9 @@ services:
 
   redis:
     image: redis:7-alpine
+    networks:
+      default:
+        aliases: [mooshuree-redis]
     restart: unless-stopped
     command: >
       redis-server
@@ -60,9 +70,9 @@ services:
       target: migrate
     env_file: ./.env   # config/env.ts requires JWT_SECRET etc. even for the loader
     environment:
-      REDIS_URL: redis://:${REDIS_PASSWORD:-redis_pass}@redis:6379
-      QDRANT_URL: http://qdrant:6333
-      DATABASE_URL: postgresql://${POSTGRES_USER:-mooshuree}:${POSTGRES_PASSWORD:-mooshuree_pass}@postgres:5432/${POSTGRES_DB:-mooshuree_db}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-redis_pass}@mooshuree-redis:6379
+      QDRANT_URL: http://mooshuree-qdrant:6333
+      DATABASE_URL: postgresql://${POSTGRES_USER:-mooshuree}:${POSTGRES_PASSWORD:-mooshuree_pass}@mooshuree-postgres:5432/${POSTGRES_DB:-mooshuree_db}
     depends_on:
       postgres:
         condition: service_healthy
@@ -80,9 +90,9 @@ services:
       # Inside the compose network the services are reached by name, not localhost.
       PORT: 5050
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-mooshuree}:${POSTGRES_PASSWORD:-mooshuree_pass}@postgres:5432/${POSTGRES_DB:-mooshuree_db}
-      REDIS_URL: redis://:${REDIS_PASSWORD:-redis_pass}@redis:6379
-      QDRANT_URL: http://qdrant:6333
+      DATABASE_URL: postgresql://${POSTGRES_USER:-mooshuree}:${POSTGRES_PASSWORD:-mooshuree_pass}@mooshuree-postgres:5432/${POSTGRES_DB:-mooshuree_db}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-redis_pass}@mooshuree-redis:6379
+      QDRANT_URL: http://mooshuree-qdrant:6333
       UPLOAD_DIR: /app/uploads
     ports:
       - "${API_PORT:-5050}:5050"
