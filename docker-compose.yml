@@ -85,7 +85,7 @@ services:
       QDRANT_URL: http://qdrant:6333
       UPLOAD_DIR: /app/uploads
     ports:
-      - "${API_PORT:-5000}:5000"
+      - "${API_PORT:-5050}:5000"
     volumes:
       - uploads_data:/app/uploads   # shared with the worker
     depends_on: &app_deps
