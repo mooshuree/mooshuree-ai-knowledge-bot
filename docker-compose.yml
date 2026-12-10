@@ -1,7 +1,6 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: mooshuree_postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-mooshuree}
@@ -19,7 +18,6 @@ services:
 
   qdrant:
     image: qdrant/qdrant:latest
-    container_name: mooshuree_qdrant
     restart: unless-stopped
     ports:
       - "127.0.0.1:${QDRANT_HTTP_PORT:-6333}:6333"   # REST API
@@ -38,7 +36,6 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: mooshuree_redis
     restart: unless-stopped
     command: >
       redis-server
@@ -61,7 +58,7 @@ services:
     build:
       context: ./mooshuree-ai-bot
       target: migrate
-    env_file: ./mooshuree-ai-bot/.env   # config/env.ts requires JWT_SECRET etc. even for the loader
+    env_file: ./.env   # config/env.ts requires JWT_SECRET etc. even for the loader
     environment:
       REDIS_URL: redis://:${REDIS_PASSWORD:-redis_pass}@redis:6379
       QDRANT_URL: http://qdrant:6333
@@ -76,10 +73,9 @@ services:
       context: ./mooshuree-ai-bot
       target: runtime
     image: mooshuree-ai-bot
-    container_name: mooshuree_api
     restart: unless-stopped
     command: npm run start
-    env_file: ./mooshuree-ai-bot/.env
+    env_file: ./.env
     environment: &app_env
       # Inside the compose network the services are reached by name, not localhost.
       PORT: 5000
@@ -104,10 +100,9 @@ services:
 
   worker:
     image: mooshuree-ai-bot
-    container_name: mooshuree_worker
     restart: unless-stopped
     command: npm run start:worker
-    env_file: ./mooshuree-ai-bot/.env
+    env_file: ./.env
     environment: *app_env
     volumes:
       - uploads_data:/app/uploads
